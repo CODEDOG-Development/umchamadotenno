@@ -1,7 +1,7 @@
 /* =========================================================================
    app.js — comportamento da página
    Fases: 1) utilidades  2) sons  3) fundo vivo  4) transmissão de abertura
-          5) login  6) briefing  7) sessão e início
+          5) login  6) música  7) digitação  8) navegação  9) início
    Tudo fica dentro de { } para não "vazar" variáveis para o resto da página.
    ========================================================================= */
 {
@@ -263,6 +263,10 @@
     }
     if (!CONFIG.missao) { negar('Missão não configurada (falta o js/config.js).'); return; }
 
+    // Ainda dentro do clique: "destrava" a música (navegadores só deixam
+    // tocar áudio logo depois de uma ação da pessoa). Ela começa muda.
+    musica.preparar();
+
     // Estado "decifrando…"
     btn.disabled = true;
     btn.classList.add('carregando');
@@ -281,6 +285,7 @@
     btn.disabled = false;
 
     if (!resultado) {
+      musica.cancelar();
       erros++;
       const restantes = MAX_TENTATIVAS - erros;
       negar(provocacoes[Math.min(erros - 1, provocacoes.length - 1)]);
@@ -298,38 +303,213 @@
     flash.classList.add('ativo');
     await esperar(reduzMovimento ? 0 : 450);
     abrirBriefing(dados);
+    musica.tocar();                   // The Second Dream entra na navegação
     setTimeout(() => flash.classList.remove('ativo'), 700);
   });
 
-  /* ================= 6. BRIEFING ================= */
+  /* ================= 6. MÚSICA (Somachord) =================
+     Usamos o <audio> direto (sem Web Audio) porque assim a música também
+     funciona abrindo o index.html direto do computador (file://). */
+  const musica = (() => {
+    const el = $('musica');
+    const soma = $('soma');
+    const botao = $('btnMusica');
+    const vol = $('volMusica');
+    let fade = null;
+    let quebrada = false;
+
+    // Arquivo não existe (ou formato não suportado): esconde o tocador
+    el.addEventListener('error', () => { quebrada = true; soma.hidden = true; });
+
+    function marcar(tocando) {
+      botao.setAttribute('aria-pressed', String(tocando));
+      botao.setAttribute('aria-label', tocando ? 'Pausar música' : 'Tocar música');
+      soma.classList.toggle('tocando', tocando);
+      if (tocando) soma.classList.remove('chamar');
+    }
+    el.addEventListener('play', () => marcar(true));
+    el.addEventListener('pause', () => marcar(false));
+
+    // Sobe o volume aos poucos (no iPhone o volume é do aparelho: ignora)
+    function subirVolume() {
+      clearInterval(fade);
+      const alvo = Number(vol.value);
+      el.volume = 0;
+      fade = setInterval(() => {
+        el.volume = Math.min(alvo, el.volume + 0.03);
+        if (el.volume >= alvo) clearInterval(fade);
+      }, 80);
+    }
+
+    return {
+      preparar() {
+        if (quebrada) return;
+        el.muted = true;
+        const p = el.play();
+        if (p) p.catch(() => {});
+      },
+      cancelar() {
+        el.pause();
+        el.muted = false;
+        try { el.currentTime = 0; } catch (e) {}
+      },
+      tocar() {
+        if (quebrada) return;
+        soma.hidden = false;
+        el.muted = false;
+        try { el.currentTime = 0; } catch (e) {}
+        subirVolume();
+        const p = el.play();
+        // Sem permissão (ex.: página recarregada): o botão fica piscando
+        if (p) p.catch(() => soma.classList.add('chamar'));
+      },
+      mostrarParado() {
+        if (quebrada) return;
+        soma.hidden = false;
+        soma.classList.add('chamar');
+      },
+      parar() {
+        el.pause();
+        soma.hidden = true;
+      },
+      iniciarControles() {
+        botao.addEventListener('click', () => {
+          if (el.paused) { el.muted = false; subirVolume(); el.play().catch(() => {}); }
+          else el.pause();
+        });
+        vol.addEventListener('input', () => { clearInterval(fade); el.volume = Number(vol.value); });
+      }
+    };
+  })();
+  musica.iniciarControles();
+
+  /* ================= 7. DIGITAÇÃO COM SOM (reaproveitada na Lotus) ================= */
+  let digitacaoId = 0;
+  async function digitar(elemento, texto, velocidade = 24) {
+    const meu = ++digitacaoId;           // se começar outra digitação, esta para
+    elemento.textContent = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    for (const letra of texto) {
+      if (meu !== digitacaoId) return;
+      cursor.remove();
+      elemento.append(letra);
+      elemento.appendChild(cursor);
+      if (letra !== ' ') sons.tecla();
+      await esperar(reduzMovimento ? 0 : velocidade);
+    }
+    await esperar(1200);
+    if (meu === digitacaoId) cursor.remove();
+  }
+
+  /* ================= 8. NAVEGAÇÃO (tela após o login) ================= */
   let tickContagem;
+  let nosAtuais = [];
+  let textoLotus = '';
+
+  // Monta os nós do mapa. Posições em % do mapa (x, y).
+  function montarNos(b) {
+    return [
+      { id: 'orbiter', estado: 'feito', x: 16, y: 74, nome: 'Seu Orbiter', sub: 'Ponto de partida' },
+      { id: 'missao', estado: 'ativo', x: 58, y: 24, nome: b.local || 'Missão', sub: b.regiao || '' },
+      { id: 'ressaca', estado: 'bloq', x: 84, y: 60, nome: 'Recuperação', sub: '13/12 · Sobrevivência',
+        req: `Requer: concluir ${b.local || 'a despedida'}`,
+        desc: 'Missão de sobrevivência no domingo seguinte. Água, Advil e silêncio absoluto. Liberada só depois da extração.' },
+      { id: 'juncao', estado: 'bloq', x: 56, y: 88, nome: 'Junção: Altar', sub: '15/07/2027 · Casamento',
+        req: 'Requer: concluir a Recuperação',
+        desc: 'A junção final do noivo. Nesta, o Ivan entra sozinho e sai com esquadrão para a vida toda.' }
+    ];
+  }
+
+  function desenharMapa() {
+    const caixa = $('nos');
+    caixa.textContent = '';
+    nosAtuais.forEach((n) => {
+      const bt = document.createElement('button');
+      bt.type = 'button';
+      bt.className = `no no--${n.estado}` + (n.x > 55 ? ' no--esq' : '');
+      bt.style.left = n.x + '%';
+      bt.style.top = n.y + '%';
+      bt.dataset.id = n.id;
+      bt.setAttribute('aria-pressed', 'false');
+      const icone = document.createElement('span');
+      icone.className = 'no__icone';
+      const rotulo = document.createElement('span');
+      rotulo.className = 'no__rotulo';
+      const b = document.createElement('b');
+      b.textContent = n.nome;
+      const small = document.createElement('small');
+      small.textContent = n.sub;
+      rotulo.append(b, small);
+      bt.append(icone, rotulo);
+      bt.addEventListener('click', () => { sons.tecla(); selecionarNo(n.id); });
+      caixa.appendChild(bt);
+    });
+    // Rotas: Orbiter -> missão (feita, verde) e missão -> próximos (tracejada)
+    const pt = (id) => { const n = nosAtuais.find((x) => x.id === id); return `${n.x},${n.y}`; };
+    $('rotaFeita').setAttribute('points', [pt('orbiter'), pt('missao')].join(' '));
+    $('rotaBloq').setAttribute('points', [pt('missao'), pt('ressaca'), pt('juncao')].join(' '));
+  }
+
+  function selecionarNo(id) {
+    const n = nosAtuais.find((x) => x.id === id);
+    if (!n) return;
+    document.querySelectorAll('.no').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.id === id)));
+    const ativo = n.id === 'missao' || n.id === 'orbiter';
+    $('infoAtiva').hidden = !ativo;
+    $('infoBloq').hidden = ativo;
+    if (!ativo) {
+      $('bRegiao').textContent = 'Terra · ' + n.sub;
+      $('bNome').textContent = n.nome;
+      $('bReq').textContent = n.req;
+      $('bDesc').textContent = n.desc;
+    }
+  }
+  $('btnVoltarNo').addEventListener('click', () => selecionarNo('missao'));
 
   function abrirBriefing({ convidado: c, briefing: b }) {
+    document.body.classList.add('em-nav');
     // textContent (e não innerHTML) = nada do que vem dos dados vira código
     const nome = c.nome.split(/\s+/)[0];
     $('nomeTenno').textContent = nome;
     $('frameTenno').textContent = c.warframe;
-    $('fraseTenno').textContent = c.frase || '';
-    $('fraseTenno').hidden = !c.frase;
     $('avisoDemo').textContent = b.aviso || '';
     $('avisoDemo').hidden = !b.aviso;
-    $('dLocal').textContent = b.local || 'A definir';
+    $('mRegiao').textContent = 'Terra · ' + (b.regiao || '');
+    $('mNome').textContent = b.local || 'A definir';
+    $('dLocal').textContent = b.local || '';
     $('dEndereco').textContent = b.endereco || 'A definir';
     $('btnCopiar').hidden = !b.endereco;
+
+    // Esquadrão: o noivo + os convidados (quem está logado fica em destaque)
+    const ul = $('listaEsquadrao');
+    ul.textContent = '';
+    const liNoivo = document.createElement('li');
+    const souNoivo = Cofre.normalizar(nome) === 'ivan';
+    liNoivo.className = souNoivo ? 'noivo eu' : 'noivo';
+    liNoivo.textContent = souNoivo ? `Ivan · noivo · ${c.warframe}` : 'Ivan · noivo';
+    ul.appendChild(liNoivo);
+    (b.esquadrao || []).forEach((n) => {
+      const li = document.createElement('li');
+      const souEu = Cofre.normalizar(n) === Cofre.normalizar(nome);
+      li.className = souEu ? 'eu' : '';
+      li.textContent = souEu ? `${n} · ${c.warframe}` : n;
+      ul.appendChild(li);
+    });
 
     // Data/hora no fuso de Brasília (BR sem horário de verão desde 2019)
     const inicio = new Date(`${b.data}T${b.hora || '00:00'}:00-03:00`);
     const valido = !isNaN(inicio);
-    $('dData').textContent = valido
-      ? inicio.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })
-      : 'A definir';
-    $('dHora').textContent = b.hora ? b.hora.replace(':', 'h') : 'A definir';
+    const opcData = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' };
+    $('dData').textContent = valido ? inicio.toLocaleDateString('pt-BR', opcData) : 'A definir';
+    const horaTexto = b.hora ? b.hora.replace(':00', 'h').replace(':', 'h') : '';
+    $('dHora').textContent = horaTexto || 'A definir';
 
     // Links de navegação (só aparecem quando já existe endereço)
     $('lnkMaps').hidden = $('lnkWaze').hidden = !b.endereco;
-    const q = encodeURIComponent(b.endereco || '');
-    $('lnkMaps').href = b.mapa || `https://www.google.com/maps/search/?api=1&query=${q}`;
-    $('lnkWaze').href = `https://waze.com/ul?q=${q}&navigate=yes`;
+    const destino = encodeURIComponent(`${b.local ? b.local + ', ' : ''}${b.endereco || ''}`);
+    $('lnkMaps').href = b.mapa || `https://www.google.com/maps/dir/?api=1&destination=${destino}`;
+    $('lnkWaze').href = `https://waze.com/ul?q=${destino}&navigate=yes`;
 
     // Google Agenda (funciona em qualquer celular, sem baixar arquivo)
     if (valido && b.hora) {
@@ -356,32 +536,13 @@
       $('lnkZap').href = `https://wa.me/${zap}?text=${texto}`;
     }
 
-    // Lista de recomendações
-    const obs = (b.observacoes || []).filter(Boolean);
-    $('blocoObs').hidden = !obs.length;
-    const ul = $('listaObs');
-    ul.textContent = '';
-    obs.forEach((o) => { const li = document.createElement('li'); li.textContent = o; ul.appendChild(li); });
-
     // Contagem regressiva
     clearInterval(tickContagem);
     const dois = (n) => String(n).padStart(2, '0');
-    // Sem horário definido: mostra só "faltam X dias"
     $('contagemDias').hidden = true;
-    if (valido && !b.hora) {
-      $('contagem').hidden = true;
-      $('contagemFim').hidden = true;
-      const hoje = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) + 'T00:00:00-03:00');
-      const dias = Math.round((inicio - hoje) / 86400000);
-      $('contagemDias').hidden = false;
-      $('contagemDias').textContent = dias > 1 ? `Faltam ${dias} dias para a missão` : dias === 1 ? 'A missão é amanhã!' : dias === 0 ? 'A missão é hoje!' : 'Missão cumprida.';
-      mostrarTela('telaMissao');
-      return;
-    }
     const atualizar = () => {
-      const caixa = $('contagem');
       const ms = inicio - Date.now();
-      caixa.hidden = !valido || ms <= 0;
+      $('contagem').hidden = !valido || ms <= 0;
       $('contagemFim').hidden = !valido || ms > 0;
       if (!valido || ms <= 0) { clearInterval(tickContagem); return; }
       $('cDias').textContent = dois(Math.floor(ms / 86400000));
@@ -392,8 +553,22 @@
     atualizar();
     tickContagem = setInterval(atualizar, 1000);
 
+    // Mapa
+    nosAtuais = montarNos(b);
+    desenharMapa();
+    selecionarNo('missao');
+
     mostrarTela('telaMissao');
+
+    // Transmissão da Lotus, digitada com som
+    const dia = valido ? inicio.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+    textoLotus = `${nome}, aqui é a Lotus. ${c.frase ? c.frase + ' ' : ''}`
+      + `Seu alvo: ${b.local}${b.regiao ? ', ' + b.regiao.split('·')[0].trim() : ''}. `
+      + (dia ? `${dia}${horaTexto ? ', às ' + horaTexto : ''}. ` : '')
+      + 'Reúna o esquadrão e não se atrase, Tenno.';
+    setTimeout(() => digitar($('transTexto'), textoLotus), reduzMovimento ? 0 : 900);
   }
+  $('btnRepetir').addEventListener('click', () => digitar($('transTexto'), textoLotus));
 
   // Copiar endereço
   $('btnCopiar').addEventListener('click', async () => {
@@ -405,19 +580,23 @@
     }
   });
 
-  // Sair: apaga a sessão e volta ao login
+  // Sair: apaga a sessão, para a música e volta ao login
   $('btnSair').addEventListener('click', () => {
     sessao.apagar();
     clearInterval(tickContagem);
+    digitacaoId++;
+    musica.parar();
+    document.body.classList.remove('em-nav');
     form.reset();
     avisar('');
     mostrarTela('telaLogin');
   });
 
-  /* ================= 7. INÍCIO ================= */
+  /* ================= 9. INÍCIO ================= */
   const salvo = sessao.ler();
   if (salvo && salvo.briefing && salvo.convidado) {
     abrirBriefing(salvo);             // recarregou a página: não pede login de novo
+    musica.mostrarParado();           // sem clique, o navegador não deixa tocar sozinho
   } else {
     rodarBoot();
   }

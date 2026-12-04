@@ -7,8 +7,9 @@ Feito por **CodeDog**.
 1. **Transmissão de abertura** com a Lotus (dá para pular).
 2. **Login**: cada convidado entra com o próprio nome + o próprio Warframe favorito.
    Warframe escrito errado (ex.: "Nekrons") não gasta tentativa: a página sugere a grafia certa.
-3. Respostas certas liberam o **briefing**: emblema do sindicato, contagem regressiva, endereço,
-   Google Maps, Waze, Google Agenda e confirmação pelo WhatsApp (opcional).
+3. Login certo abre a **Navegação** (estilo star chart do Warframe): mapa da Terra com nós de missão,
+   painel da missão com o emblema do sindicato, contagem regressiva, endereço, Google Maps, Waze,
+   Google Agenda, transmissão da Lotus digitada com som e o **Somachord** tocando *The Second Dream*.
 
 O endereço fica **criptografado** (AES-256-GCM + PBKDF2) dentro do `js/config.js`.
 Quem abrir o código-fonte vê só texto embaralhado: a chave nasce das respostas certas.
@@ -22,7 +23,7 @@ js/cripto.js            → o "cofre": normaliza respostas, tranca e destranca
 js/warframes.js         → lista oficial de Warframes (autocompletar e corretor)
 js/app.js               → comportamento (sons, partículas, boot, login, briefing)
 ferramentas/gerador.html→ ferramenta do organizador para gerar o config.js
-assets/                 → fundo, logo Lotus e emblema do sindicato
+assets/                 → fundo, logo Lotus, emblema do sindicato e a música (the-second-dream.mp3)
 ```
 
 ## Colocando os dados reais
@@ -30,7 +31,7 @@ assets/                 → fundo, logo Lotus e emblema do sindicato
 2. Preencha os convidados (Nome = Warframe), local, endereço, horário etc.
 3. Clique em **Gerar config.js** → **Baixar** e substitua `js/config.js`.
 
-O `config.js` atual já tem os 4 convidados (local e horário ainda **a definir**):
+O `config.js` atual já tem a missão completa: **BH Shopping** (BR-356, 3049 - Belvedere, BH) em 12/12/2026 às 15h.
 
 | Convidado | Warframe |
 |---|---|
@@ -38,6 +39,7 @@ O `config.js` atual já tem os 4 convidados (local e horário ainda **a definir*
 | Daniel Pontara | Nokko |
 | João Fredelli | Nekros |
 | Heron Peixoto | Limbo |
+| Ivan Moura (noivo) | Styanax |
 
 Vale o primeiro nome ou o nome completo; acentos, maiúsculas e "Prime" não importam.
 No gerador, cada convidado é uma linha: `Nome Sobrenome = Warframe = frase (opcional)`.

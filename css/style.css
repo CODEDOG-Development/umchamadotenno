@@ -88,10 +88,8 @@ body {
 
 .sindicato {
   -webkit-mask-image: url('../assets/sindicato.png'); mask-image: url('../assets/sindicato.png');
-  aspect-ratio: 648 / 1112;
-  width: clamp(120px, 16vw, 190px);
-  background: linear-gradient(180deg, #ffd9b8, #ffb38a 50%, var(--rosa));
-  position: relative; z-index: 2;
+  aspect-ratio: 326 / 465;
+  background: linear-gradient(180deg, #e8f6f7, #b9d6d9 55%, var(--lima));
 }
 
 /* ---------- 4. Topo e rodapé ---------- */
@@ -255,73 +253,211 @@ main { position: relative; z-index: 5; }
 }
 .toast.ver { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- 11. Briefing da missão ---------- */
-.missao {
-  width: min(1080px, 100%);
-  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 5vw, 64px); align-items: center;
-}
-.emblema {
-  position: relative; display: grid; place-items: center;
-  aspect-ratio: 1; width: min(380px, 100%); justify-self: center;
-}
-.emblema .sindicato { animation: surgir 1.2s .3s ease both; filter: drop-shadow(0 0 14px rgba(255,31,110,.6)); }
-@keyframes surgir { from { opacity: 0; transform: scale(.7) rotate(-8deg); } }
-.emblema__legenda {
-  position: absolute; bottom: -8px; margin: 0;
-  font: 600 15px var(--titulo); letter-spacing: .06em; color: var(--cinza);
-}
+/* ---------- 11. Navegação (estilo star chart do Warframe) ---------- */
+/* A tela da navegação usa a largura toda e não centraliza como as outras */
+.tela--nav { place-items: start center; padding-bottom: 110px; }
+body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
 
-.briefing { display: grid; gap: 20px; }
-.briefing__titulo span { color: var(--lima); }
-.frame { margin: -8px 0 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nav {
+  width: min(1240px, 100%);
+  display: grid; gap: 18px 28px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-areas: "topo topo" "mapa painel" "trans painel";
+  align-items: start;
+}
+.nav__topo { grid-area: topo; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--linha); padding-bottom: 10px; }
+.nav__titulo { margin: 0; font: 700 clamp(32px, 5vw, 48px)/1.05 var(--titulo); }
+.tenno { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tenno b { font: 700 22px var(--titulo); color: var(--lima); }
+.tenno__frame { font: 600 18px var(--titulo); color: var(--texto); text-shadow: 0 0 12px rgba(179,92,255,.9); }
 .frame__tag {
   padding: 3px 10px; font: 700 13px var(--titulo); letter-spacing: .06em; color: var(--preto); background: var(--lima);
   clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
-.frame b { font: 700 24px/1 var(--titulo); letter-spacing: .04em; color: var(--texto); text-shadow: 0 0 14px rgba(179,92,255,.8); }
-.briefing__frase {
-  margin: 0; padding: 12px 16px; font-style: italic; color: var(--texto);
-  background: linear-gradient(90deg, rgba(255,31,110,.16), transparent); border-left: 3px solid var(--rosa);
+
+/* --- Mapa --- */
+.mapa {
+  grid-area: mapa; position: relative; aspect-ratio: 4 / 3; max-height: 68vh; width: 100%; justify-self: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(30,60,90,.35), rgba(5,6,10,.75) 70%);
+  border: 1px solid rgba(185,189,189,.18);
+  overflow: clip;   /* nada do mapa alarga a página no celular */
 }
+.mapa__nome { position: absolute; left: 14px; top: 10px; margin: 0; font: 700 15px var(--titulo); letter-spacing: .08em; color: var(--cinza); }
+
+.planeta {
+  position: absolute; left: 50%; top: 52%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 32% 30%, #9be6ff 0, #2b8fc4 20%, #0f466e 50%, #061629 80%);
+  box-shadow: 0 0 50px rgba(80,190,255,.35), 0 0 0 1px rgba(155,230,255,.25);
+}
+/* Continentes: uma faixa duas vezes maior que desliza = planeta girando */
+.planeta__terra {
+  position: absolute; inset: 0; width: 200%;
+  background:
+    radial-gradient(ellipse 9% 16% at 12% 38%, #4fa35c 70%, transparent 72%),
+    radial-gradient(ellipse 6% 10% at 20% 62%, #3d8a4a 70%, transparent 72%),
+    radial-gradient(ellipse 11% 9% at 33% 28%, #5cb867 70%, transparent 72%),
+    radial-gradient(ellipse 7% 14% at 41% 66%, #4fa35c 70%, transparent 72%);
+  background-size: 50% 100%; background-repeat: repeat-x;
+  animation: girarTerra 50s linear infinite; opacity: .9;
+}
+@keyframes girarTerra { to { transform: translateX(-50%); } }
+/* Sombra da noite + grade de latitude (cara de holograma) */
+.planeta::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, transparent 35%, rgba(2,6,14,.85) 78%),
+    repeating-linear-gradient(0deg, rgba(217,255,31,.08) 0 1px, transparent 1px 22px);
+}
+.orbita { position: absolute; left: 50%; top: 52%; border-radius: 50%; transform: translate(-50%, -50%) rotateX(68deg); pointer-events: none; }
+.orbita--1 { width: 92%; aspect-ratio: 1; border: 1px dashed rgba(185,189,189,.25); animation: girarOrb 70s linear infinite; }
+.orbita--2 { width: 76%; aspect-ratio: 1; border: 1px solid rgba(179,92,255,.3); }
+@keyframes girarOrb { to { transform: translate(-50%, -50%) rotateX(68deg) rotate(360deg); } }
+
+.mapa__rotas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mapa__rotas polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#rotaFeita { stroke: var(--lima); filter: drop-shadow(0 0 4px var(--lima)); }
+#rotaBloq { stroke: rgba(185,189,189,.45); stroke-dasharray: 6 6; }
+
+/* Nós: losango + rótulo */
+.nos { position: absolute; inset: 0; }
+.no {
+  /* O ponto (x, y) é o CENTRO do losango, não do botão inteiro:
+     o losango fica a 22px da borda (11px de margem + metade dos 22px) */
+  position: absolute; transform: translate(-22px, -50%);
+  display: flex; align-items: center; gap: 10px;
+  width: max-content; min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; color: var(--texto);
+}
+.no__icone {
+  flex: none; position: relative; width: 22px; height: 22px; margin: 11px;
+  transform: rotate(45deg); background: #1b1e26; border: 2px solid var(--cinza);
+}
+.no--feito .no__icone { background: var(--lima); border-color: var(--lima); }
+.no--ativo .no__icone { background: var(--rosa); border-color: #fff; box-shadow: 0 0 18px var(--rosa); }
+.no--ativo .no__icone::after { content: ''; position: absolute; inset: -9px; border: 2px solid var(--rosa); animation: radar 1.6s ease-out infinite; }
+@keyframes radar { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+.no--bloq .no__icone { border-style: dashed; opacity: .75; }
+.no[aria-pressed="true"] .no__icone { outline: 2px solid var(--lima); outline-offset: 5px; }
+.no:focus-visible { outline: 2px solid var(--lima); outline-offset: 2px; }
+.no__rotulo { display: grid; text-align: left; max-width: 44vw; padding: 3px 8px; background: rgba(8,8,12,.78); border-left: 2px solid var(--rosa); }
+.no--bloq .no__rotulo { border-left-color: var(--cinza); }
+.no__rotulo b { font: 700 16px/1.1 var(--titulo); letter-spacing: .03em; }
+.no__rotulo small { font-size: 13px; color: var(--apagado); }
+.no--esq { flex-direction: row-reverse; transform: translate(calc(-100% + 22px), -50%); }
+.no--esq .no__rotulo { text-align: right; border-left: 0; border-right: 2px solid var(--rosa); }
+.no--esq.no--bloq .no__rotulo { border-right-color: var(--cinza); }
+
+/* --- Painel da missão --- */
+.missao { grid-area: painel; display: grid; gap: 18px; }
+.sind { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(185,189,189,.2); }
+.sind .sindicato { width: 58px; flex: none; filter: drop-shadow(0 0 10px rgba(185,214,217,.55)); animation: surgir 1s .2s ease both; }
+@keyframes surgir { from { opacity: 0; transform: scale(.6) rotate(-10deg); } }
+.sind__nome { margin: 0; font: 700 20px/1.1 var(--titulo); letter-spacing: .03em; }
+.sind__rank { margin: 2px 0 6px; font-size: 13px; color: var(--apagado); }
+.sind__barra { width: 180px; height: 5px; background: rgba(255,255,255,.1); }
+.sind__barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b9d6d9, var(--lima)); animation: encher 1.6s .4s ease forwards; }
+@keyframes encher { to { width: 100%; } }
+
+.missao__corpo { display: grid; gap: 16px; }
+.missao__regiao { margin: 0; font: 600 14px var(--titulo); letter-spacing: .06em; color: var(--rosa); }
+.missao__nome { margin: -12px 0 0; font: 700 clamp(30px, 4vw, 40px)/1.05 var(--titulo); text-wrap: balance; }
 .briefing__demo { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--preto); background: var(--lima); }
 
+.stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: rgba(185,189,189,.15); }
+.stats div { padding: 8px 10px; background: rgba(10,10,14,.9); }
+.stats dt { font: 600 13px var(--titulo); letter-spacing: .04em; color: var(--apagado); }
+.stats dd { margin: 0; font: 600 16px var(--corpo); }
+
 .contagem { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.contagem div {
-  display: grid; justify-items: center; padding: 10px 4px;
-  background: rgba(179,92,255,.12); border-top: 2px solid var(--roxo);
-}
-.contagem b { font: 700 clamp(28px, 5vw, 40px)/1 var(--titulo); font-variant-numeric: tabular-nums; }
+.contagem div { display: grid; justify-items: center; padding: 8px 4px; background: rgba(179,92,255,.12); border-top: 2px solid var(--roxo); }
+.contagem b { font: 700 clamp(26px, 4vw, 34px)/1 var(--titulo); font-variant-numeric: tabular-nums; }
 .contagem span { font-size: 13px; color: var(--apagado); }
-.contagem[hidden] { display: none; }
-.contagem-fim { margin: 0; padding: 12px; font: 700 22px var(--titulo); color: var(--lima); background: rgba(179,92,255,.12); border-top: 2px solid var(--roxo); }
+.contagem-fim { margin: 0; padding: 12px; font: 700 20px var(--titulo); color: var(--lima); background: rgba(179,92,255,.12); border-top: 2px solid var(--roxo); }
 
 .dados { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
 .dados div { border-left: 2px solid var(--rosa); padding-left: 12px; }
 .dados__end { grid-column: 1 / -1; }
 .dados dt { font: 600 14px var(--titulo); letter-spacing: .05em; color: var(--apagado); }
-.dados dd { margin: 2px 0 0; font: 600 18px/1.35 var(--corpo); }
+.dados dd { margin: 2px 0 0; font: 600 17px/1.4 var(--corpo); }
+
+.esquadrao__titulo { margin: 0 0 8px; font: 600 14px var(--titulo); letter-spacing: .05em; color: var(--apagado); }
+.esquadrao ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.esquadrao li { padding: 4px 10px; font: 600 15px var(--titulo); background: rgba(255,255,255,.05); border: 1px solid rgba(185,189,189,.3); }
+.esquadrao li.eu { border-color: var(--lima); color: var(--lima); }
+.esquadrao li.noivo { border-color: var(--rosa); color: #fff; background: rgba(255,31,110,.25); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
-.acoes .btn { flex: 1 1 180px; }
+.acoes .btn { flex: 1 1 140px; }
+.acoes .btn--primario { flex-basis: 100%; font-size: 19px; }
 
-.obs h2 { margin: 0 0 8px; font: 700 20px var(--titulo); letter-spacing: .03em; color: var(--lima); }
-.obs ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
-.obs li { padding-left: 22px; position: relative; color: var(--cinza); }
-.obs li::before { content: ''; position: absolute; left: 0; top: .55em; width: 9px; height: 9px; background: var(--rosa); transform: rotate(45deg); }
+.bloq { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 18px var(--titulo); color: var(--cinza); }
+.bloq svg { width: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.bloq__desc { margin: 0; color: var(--apagado); }
+.missao .btn--fantasma { justify-self: start; padding-left: 0; }
 
-.briefing .btn--fantasma { justify-self: start; padding-left: 0; }
+/* --- Transmissão da Lotus --- */
+.transmissao {
+  grid-area: trans; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start;
+  padding: 14px 16px; background: rgba(8,8,12,.85); border: 1px solid rgba(185,189,189,.2); border-left: 3px solid var(--lima);
+}
+.transmissao__retrato { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgba(217,255,31,.18), transparent 70%); border: 1px solid var(--linha); }
+.transmissao__retrato .lotus { width: 40px; }
+.transmissao__quem { margin: 0; font: 700 16px var(--titulo); letter-spacing: .05em; color: var(--lima); }
+.transmissao__quem span { color: var(--apagado); font-weight: 500; }
+.transmissao__texto { margin: 4px 0 0; min-height: 3em; font: 500 17px/1.45 var(--titulo); color: var(--texto); }
+.transmissao__texto .cursor { display: inline-block; width: .5em; height: 1em; background: var(--lima); vertical-align: -2px; animation: piscar .8s steps(1) infinite; }
+
+/* --- Somachord (tocador) --- */
+.soma {
+  position: fixed; z-index: 20; left: max(4vw, 16px); bottom: 14px;
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px;
+  background: rgba(8,8,12,.92); border: 1px solid var(--linha);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.soma__play { width: 44px; height: 44px; display: grid; place-items: center; border: 0; cursor: pointer; background: var(--rosa); color: #fff; }
+.soma__play svg { width: 20px; fill: currentColor; }
+.soma__play .ic-pausa, .soma__play[aria-pressed="true"] .ic-play { display: none; }
+.soma__play[aria-pressed="true"] .ic-pausa { display: block; }
+.soma__play:focus-visible, .soma__vol:focus-visible { outline: 2px solid var(--lima); outline-offset: 3px; }
+.soma.chamar .soma__play { animation: chamar 1.4s ease-in-out infinite; }
+@keyframes chamar { 50% { box-shadow: 0 0 0 6px rgba(255,31,110,.35); } }
+.soma__nome { margin: 0; font: 600 13px var(--titulo); letter-spacing: .06em; color: var(--apagado); }
+.soma__faixa { margin: 0; font: 700 16px var(--titulo); white-space: nowrap; }
+.soma__eq { display: flex; align-items: end; gap: 3px; height: 22px; }
+.soma__eq i { width: 4px; height: 20%; background: var(--lima); }
+.soma.tocando .soma__eq i { animation: eq .9s ease-in-out infinite alternate; }
+.soma__eq i:nth-child(2) { animation-delay: -.3s !important; }
+.soma__eq i:nth-child(3) { animation-delay: -.6s !important; }
+.soma__eq i:nth-child(4) { animation-delay: -.15s !important; }
+.soma__eq i:nth-child(5) { animation-delay: -.45s !important; }
+@keyframes eq { from { height: 15%; } to { height: 100%; } }
+.soma__vol { width: 90px; accent-color: var(--lima); }
 
 /* ---------- 12. Responsivo ---------- */
 /* Em telas grandes o rodapé fica fixo no canto; no celular ele vai pro fim da página */
 @media (min-width: 900px) {
   .rodape { position: fixed; bottom: 10px; right: max(4vw, 16px); margin: 0; padding: 0; }
 }
-@media (max-width: 760px) {
-  .missao { grid-template-columns: 1fr; }
-  .emblema { width: min(240px, 70vw); }
+@media (max-width: 900px) {
+  .nav { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "mapa" "trans" "painel"; }
+  .mapa { max-height: none; }
+}
+@media (max-width: 600px) {
+  .tela--nav { padding-bottom: 96px; }
+  .mapa { aspect-ratio: 1; }
+  .planeta { width: 66%; }
+  .no__rotulo b { font-size: 14px; }
+  .no__rotulo small { font-size: 12px; }
+  .no__icone { width: 18px; height: 18px; }
+  .no { transform: translate(-20px, -50%); }
+  .no--esq { transform: translate(calc(-100% + 20px), -50%); }
   .dados { grid-template-columns: 1fr; }
   .topo__marca span:last-child { font-size: 16px; }
+  .soma { left: 8px; right: 8px; bottom: 8px; }
+  .soma__info { flex: 1; }
+  .soma__vol { width: 70px; }
+  .transmissao { grid-template-columns: auto minmax(0, 1fr); }
+  .transmissao .btn-mini { grid-column: 2; justify-self: start; margin: 0; }
 }
 @media (max-width: 380px) {
   .contagem span { font-size: 12px; }
