@@ -91,6 +91,7 @@
             <h1 id="tituloMissao" class="nav__titulo">Navegação</h1>
           </div>
           <p class="tenno">
+            <img id="retratoTenno" class="tenno__retrato" alt="" hidden>
             <span class="frame__tag">Tenno</span>
             <b id="nomeTenno">Tenno</b>
             <span id="frameTenno" class="tenno__frame"></span>
@@ -101,13 +102,14 @@
         <div class="mapa" id="mapa">
           <div class="orbita orbita--1" aria-hidden="true"></div>
           <div class="orbita orbita--2" aria-hidden="true"></div>
-          <div class="planeta" aria-hidden="true"><span class="planeta__terra"></span></div>
+          <div class="planeta" aria-hidden="true"><img src="assets/terra.webp" alt="" width="324" height="324"></div>
           <svg class="mapa__rotas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline id="rotaFeita" points="" />
             <polyline id="rotaBloq" points="" />
           </svg>
           <div id="nos" class="nos" role="group" aria-label="Nós de missão"></div>
           <p class="mapa__nome">Terra</p>
+          <p class="mapa__credito">Animação da Terra: Mundo Educação</p>
         </div>
 
         <!-- Painel da missão (muda conforme o nó selecionado) -->
@@ -159,7 +161,7 @@
 
             <div class="esquadrao">
               <p class="esquadrao__titulo">Esquadrão</p>
-              <ul id="listaEsquadrao"></ul>
+              <ul id="listaEsquadrao" class="squad"></ul>
             </div>
 
             <div class="acoes">

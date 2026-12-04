@@ -263,6 +263,7 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
   display: grid; gap: 18px 28px;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   grid-template-areas: "topo topo" "mapa painel" "trans painel";
+  grid-template-rows: auto auto 1fr;   /* sobra de altura vai para baixo da Lotus */
   align-items: start;
 }
 .nav__topo { grid-area: topo; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--linha); padding-bottom: 10px; }
@@ -286,29 +287,17 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
 
 .planeta {
   position: absolute; left: 50%; top: 52%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border-radius: 50%; overflow: hidden;
-  background: radial-gradient(circle at 32% 30%, #9be6ff 0, #2b8fc4 20%, #0f466e 50%, #061629 80%);
-  box-shadow: 0 0 50px rgba(80,190,255,.35), 0 0 0 1px rgba(155,230,255,.25);
+  border-radius: 50%;
+  box-shadow: 0 0 60px rgba(80,190,255,.35), 0 0 0 1px rgba(155,230,255,.25);
 }
-/* Continentes: uma faixa duas vezes maior que desliza = planeta girando */
-.planeta__terra {
-  position: absolute; inset: 0; width: 200%;
-  background:
-    radial-gradient(ellipse 9% 16% at 12% 38%, #4fa35c 70%, transparent 72%),
-    radial-gradient(ellipse 6% 10% at 20% 62%, #3d8a4a 70%, transparent 72%),
-    radial-gradient(ellipse 11% 9% at 33% 28%, #5cb867 70%, transparent 72%),
-    radial-gradient(ellipse 7% 14% at 41% 66%, #4fa35c 70%, transparent 72%);
-  background-size: 50% 100%; background-repeat: repeat-x;
-  animation: girarTerra 50s linear infinite; opacity: .9;
-}
-@keyframes girarTerra { to { transform: translateX(-50%); } }
-/* Sombra da noite + grade de latitude (cara de holograma) */
+/* A Terra é uma animação (webp) recortada em círculo */
+.planeta img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+/* Grade de latitude por cima: cara de holograma da navegação */
 .planeta::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 28%, transparent 35%, rgba(2,6,14,.85) 78%),
-    repeating-linear-gradient(0deg, rgba(217,255,31,.08) 0 1px, transparent 1px 22px);
+  background: repeating-linear-gradient(0deg, rgba(217,255,31,.07) 0 1px, transparent 1px 22px);
 }
+.mapa__credito { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: rgba(185,189,189,.6); }
 .orbita { position: absolute; left: 50%; top: 52%; border-radius: 50%; transform: translate(-50%, -50%) rotateX(68deg); pointer-events: none; }
 .orbita--1 { width: 92%; aspect-ratio: 1; border: 1px dashed rgba(185,189,189,.25); animation: girarOrb 70s linear infinite; }
 .orbita--2 { width: 76%; aspect-ratio: 1; border: 1px solid rgba(179,92,255,.3); }
@@ -381,10 +370,25 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
 .dados dd { margin: 2px 0 0; font: 600 17px/1.4 var(--corpo); }
 
 .esquadrao__titulo { margin: 0 0 8px; font: 600 14px var(--titulo); letter-spacing: .05em; color: var(--apagado); }
-.esquadrao ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.esquadrao li { padding: 4px 10px; font: 600 15px var(--titulo); background: rgba(255,255,255,.05); border: 1px solid rgba(185,189,189,.3); }
-.esquadrao li.eu { border-color: var(--lima); color: var(--lima); }
-.esquadrao li.noivo { border-color: var(--rosa); color: #fff; background: rgba(255,31,110,.25); }
+/* Esquadrão: cartões com o retrato de cada Warframe (como o squad do jogo) */
+.squad { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.squad li {
+  position: relative; display: grid; text-align: center; padding-bottom: 6px;
+  background: linear-gradient(180deg, rgba(185,189,189,.08), rgba(10,10,14,.95));
+  border-bottom: 2px solid rgba(185,189,189,.35);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px);
+}
+.squad img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; transition: transform .3s; }
+.squad li:hover img { transform: scale(1.06); }
+.squad b { font: 700 14px/1.1 var(--titulo); overflow-wrap: anywhere; }
+.squad small { font-size: 12px; color: var(--apagado); }
+.squad li.eu { border-bottom-color: var(--lima); background: linear-gradient(180deg, rgba(217,255,31,.18), rgba(10,10,14,.95)); }
+.squad li.eu b { color: var(--lima); }
+.squad li.noivo::before {
+  content: 'Noivo'; position: absolute; top: 4px; right: 4px; z-index: 1; padding: 1px 6px;
+  font: 700 11px var(--titulo); letter-spacing: .04em; color: #fff; background: var(--rosa);
+}
+.tenno__retrato { width: 52px; height: 52px; object-fit: cover; object-position: top; border-radius: 50%; border: 2px solid var(--lima); background: rgba(217,255,31,.1); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 .acoes .btn { flex: 1 1 140px; }
@@ -439,13 +443,16 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
   .rodape { position: fixed; bottom: 10px; right: max(4vw, 16px); margin: 0; padding: 0; }
 }
 @media (max-width: 900px) {
-  .nav { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "mapa" "trans" "painel"; }
+  .nav { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "mapa" "trans" "painel"; grid-template-rows: none; }
   .mapa { max-height: none; }
 }
 @media (max-width: 600px) {
   .tela--nav { padding-bottom: 96px; }
   .mapa { aspect-ratio: 1; }
   .planeta { width: 66%; }
+  .squad { gap: 4px; }
+  .squad b { font-size: 12px; }
+  .squad small { font-size: 11px; }
   .no__rotulo b { font-size: 14px; }
   .no__rotulo small { font-size: 12px; }
   .no__icone { width: 18px; height: 18px; }

@@ -481,21 +481,32 @@
     $('dEndereco').textContent = b.endereco || 'A definir';
     $('btnCopiar').hidden = !b.endereco;
 
-    // Esquadrão: o noivo + os convidados (quem está logado fica em destaque)
+    // Esquadrão: cartões com retrato. A lista vem de dentro do cofre,
+    // então só quem já entrou vê quem joga com qual Warframe.
     const ul = $('listaEsquadrao');
     ul.textContent = '';
-    const liNoivo = document.createElement('li');
-    const souNoivo = Cofre.normalizar(nome) === 'ivan';
-    liNoivo.className = souNoivo ? 'noivo eu' : 'noivo';
-    liNoivo.textContent = souNoivo ? `Ivan · noivo · ${c.warframe}` : 'Ivan · noivo';
-    ul.appendChild(liNoivo);
-    (b.esquadrao || []).forEach((n) => {
+    let meuRetrato = '';
+    (b.esquadrao || []).forEach((m) => {
       const li = document.createElement('li');
-      const souEu = Cofre.normalizar(n) === Cofre.normalizar(nome);
-      li.className = souEu ? 'eu' : '';
-      li.textContent = souEu ? `${n} · ${c.warframe}` : n;
+      const souEu = Cofre.normalizar(m.nome) === Cofre.normalizar(nome);
+      li.className = [souEu ? 'eu' : '', m.noivo ? 'noivo' : ''].join(' ').trim();
+      if (m.img) {
+        const img = document.createElement('img');
+        img.src = m.img;
+        img.alt = m.frame;
+        img.loading = 'lazy';
+        li.appendChild(img);
+        if (souEu) meuRetrato = m.img;
+      }
+      const bNome = document.createElement('b');
+      bNome.textContent = m.nome;
+      const sFrame = document.createElement('small');
+      sFrame.textContent = m.frame;
+      li.append(bNome, sFrame);
       ul.appendChild(li);
     });
+    $('retratoTenno').hidden = !meuRetrato;
+    if (meuRetrato) { $('retratoTenno').src = meuRetrato; $('retratoTenno').alt = c.warframe; }
 
     // Data/hora no fuso de Brasília (BR sem horário de verão desde 2019)
     const inicio = new Date(`${b.data}T${b.hora || '00:00'}:00-03:00`);
