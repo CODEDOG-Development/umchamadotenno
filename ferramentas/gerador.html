@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gerador da missão</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Ferramenta só do Ivan: gera o js/config.js com o endereço trancado */
+    body { background: var(--preto); }
+    .ger { width: min(760px, 100%); margin: 0 auto; padding: 40px max(4vw, 16px) 80px; display: grid; gap: 22px; }
+    .ger h1 { margin: 0; font: 700 40px/1.05 var(--titulo); }
+    .ger p { margin: 0; color: var(--apagado); }
+    .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grade .largo { grid-column: 1 / -1; }
+    .campo textarea, .campo input { width: 100%; }
+    .campo textarea {
+      min-height: 96px; padding: 10px 14px; font: 500 16px var(--corpo); color: var(--texto);
+      background: rgba(255,255,255,.04); border: 1px solid rgba(185,189,189,.35); border-left: 3px solid var(--roxo); resize: vertical;
+    }
+    .campo small { color: var(--apagado); font-size: 13px; }
+    #saida { min-height: 220px; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+    .linha { display: flex; flex-wrap: wrap; gap: 10px; }
+    .status { min-height: 1.5em; font: 600 15px var(--titulo); color: var(--lima); }
+    @media (max-width: 600px) { .grade { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="ger">
+    <div>
+      <p class="rotulo">Ferramenta do organizador</p>
+      <h1>Gerador da missão</h1>
+      <p>Preencha, clique em gerar e substitua o arquivo <b>js/config.js</b> pelo resultado. As respostas não ficam salvas em lugar nenhum: só servem para trancar o endereço.</p>
+    </div>
+
+    <form id="f" class="painel grade" novalidate>
+      <div class="campo largo">
+        <label for="convidados">Convidados</label>
+        <textarea id="convidados" required placeholder="Pedro Jaworski = Rhino = frase opcional&#10;Daniel Pontara = Nokko"></textarea>
+        <small>Um por linha: <b>Nome Sobrenome = Warframe = frase (opcional)</b>. O convidado entra com o primeiro nome ou o nome completo. Acentos, maiúsculas e "Prime" não importam.</small>
+      </div>
+      <div class="campo"><label for="local">Nome do local</label><input id="local" required placeholder="Ex.: Bar do Zé"></div>
+      <div class="campo"><label for="endereco">Endereço completo</label><input id="endereco" required placeholder="Rua, número, bairro, cidade"></div>
+      <div class="campo"><label for="data">Data</label><input id="data" type="date" required value="2026-12-12"></div>
+      <div class="campo"><label for="hora">Horário</label><input id="hora" type="time"></div>
+      <div class="campo"><label for="duracao">Duração (horas)</label><input id="duracao" type="number" min="1" max="24" value="6"></div>
+      <div class="campo"><label for="whatsapp">WhatsApp para confirmar (opcional)</label><input id="whatsapp" inputmode="tel" placeholder="55 31 9XXXX-XXXX"></div>
+      <div class="campo largo"><label for="mapa">Link do Google Maps (opcional)</label><input id="mapa" type="url" placeholder="Se vazio, o link é montado pelo endereço"></div>
+      <div class="campo largo"><label for="aviso">Aviso em destaque (opcional)</label><input id="aviso" placeholder="Ex.: endereço provisório, confirmo até quinta"></div>
+      <div class="campo largo">
+        <label for="observacoes">Equipamento recomendado (opcional)</label>
+        <textarea id="observacoes" placeholder="Uma recomendação por linha"></textarea>
+      </div>
+      <div class="largo linha">
+        <button class="btn btn--primario" type="submit">Gerar config.js</button>
+      </div>
+      <p id="status" class="status largo" role="status"></p>
+    </form>
+
+    <div class="campo">
+      <label for="saida">Resultado: conteúdo do js/config.js</label>
+      <textarea id="saida" readonly></textarea>
+    </div>
+    <div class="linha">
+      <button id="copiar" class="btn btn--sec" type="button">Copiar</button>
+      <button id="baixar" class="btn btn--sec" type="button">Baixar config.js</button>
+    </div>
+  </main>
+
+  <script src="../js/warframes.js"></script>
+  <script src="../js/cripto.js"></script>
+  <script>
+  {
+    const $ = (id) => document.getElementById(id);
+    const linhas = (id) => $(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
+    const status = (t) => { $('status').textContent = t; };
+
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const obrigatorios = ['convidados', 'local', 'endereco', 'data'];
+      const faltando = obrigatorios.find((id) => !$(id).value.trim());
+      if (faltando) { status('Preencha: ' + $(faltando).labels[0].textContent); $(faltando).focus(); return; }
+
+      const briefing = {
+        local: $('local').value.trim(),
+        endereco: $('endereco').value.trim(),
+        data: $('data').value,
+        hora: $('hora').value,
+        duracaoHoras: Number($('duracao').value) || 6,
+        mapa: $('mapa').value.trim(),
+        whatsapp: $('whatsapp').value.replace(/\D/g, ''),
+        observacoes: linhas('observacoes'),
+        aviso: $('aviso').value.trim()
+      };
+      // "Pedro Jaworski = Rhino = frase" -> { nome, warframe, frase }
+      const convidados = linhas('convidados').map((l) => {
+        const [nome = '', warframe = '', ...resto] = l.split('=').map((p) => p.trim());
+        return { nome, warframe, frase: resto.join('=').trim() };
+      });
+      const ruim = convidados.find((c) => !c.nome || !c.warframe);
+      if (ruim) { status('Linha incompleta: use "Nome = Warframe".'); return; }
+      // Confere a grafia do Warframe com a lista oficial
+      const oficiais = window.WARFRAMES.map(Cofre.normalizarFrame);
+      const errado = convidados.find((c) => !oficiais.includes(Cofre.normalizarFrame(c.warframe)));
+      if (errado) { status(`"${errado.warframe}" (${errado.nome}) não está na lista oficial de Warframes. Confira a grafia.`); return; }
+
+      status(`Trancando ${convidados.length} convidado(s)…`);
+      try {
+        const missao = await Cofre.trancar(briefing, convidados);
+        const cfg = '/* config.js — gerado pelo ferramentas/gerador.html em ' + new Date().toLocaleString('pt-BR') + ' */\n'
+          + 'window.CONFIG = ' + JSON.stringify({ missao }, null, 2) + ';\n';
+        $('saida').value = cfg;
+        // Autoteste: confere se o primeiro convidado abre o cofre
+        const teste = await Cofre.destrancar(missao, convidados[0].nome, convidados[0].warframe);
+        status(teste ? 'Pronto! Autoteste ok. Agora copie ou baixe.' : 'Algo deu errado no autoteste.');
+      } catch (err) {
+        status('Erro: ' + err.message);
+      }
+    });
+
+    $('copiar').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('saida').value); status('Copiado!'); }
+      catch (e) { $('saida').select(); status('Selecionei o texto: use Ctrl+C.'); }
+    });
+
+    $('baixar').addEventListener('click', () => {
+      if (!$('saida').value) { status('Gere primeiro.'); return; }
+      const url = URL.createObjectURL(new Blob([$('saida').value], { type: 'text/javascript' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'config.js' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+  </script>
+</body>
+</html>

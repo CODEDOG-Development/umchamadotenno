@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- noindex: a página é só para convidados, não queremos ela no Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a0a0d">
+  <title>Despedida do Ivan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ FUNDO: imagem + véu escuro + partículas ============ -->
+  <div class="fundo" aria-hidden="true">
+    <div class="fundo__img"></div>
+    <div class="fundo__veu"></div>
+    <canvas id="particulas"></canvas>
+  </div>
+
+  <!-- ============ TOPO ============ -->
+  <header class="topo">
+    <div class="topo__marca">
+      <span class="lotus lotus--p" role="img" aria-label="Logo Lotus do Warframe"></span>
+      <span>Despedida do Ivan</span>
+    </div>
+    <button id="btnSom" class="topo__som" type="button" aria-pressed="true" title="Ligar/desligar sons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="onda" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span class="sr">Sons</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ============ TELA 1: TRANSMISSÃO DE ABERTURA ============ -->
+    <section id="telaBoot" class="tela tela--ativa" aria-label="Transmissão recebida">
+      <div class="boot">
+        <div class="boot__lotus">
+          <span class="anel anel--1"></span><span class="anel anel--2"></span>
+          <span class="lotus lotus--g" role="img" aria-label="Logo Lotus do Warframe"></span>
+        </div>
+        <div id="bootLinhas" class="boot__linhas" aria-live="polite"></div>
+        <button id="btnPular" class="btn btn--fantasma" type="button">Pular transmissão</button>
+      </div>
+    </section>
+
+    <!-- ============ TELA 2: LOGIN ============ -->
+    <section id="telaLogin" class="tela" aria-labelledby="tituloLogin">
+      <form id="formLogin" class="painel login" novalidate autocomplete="off">
+        <div class="painel__canto painel__canto--a"></div>
+        <div class="painel__canto painel__canto--b"></div>
+
+        <span class="lotus lotus--m" role="img" aria-label="Logo Lotus do Warframe"></span>
+        <p class="rotulo">Operação despedida · acesso restrito</p>
+        <h1 id="tituloLogin" class="login__titulo" data-texto="Identifique‑se, Tenno">Identifique‑se, Tenno</h1>
+        <p class="login__sub">Cada convidado tem a sua assinatura: seu nome e o seu Warframe favorito. Acerte os dois e as coordenadas da extração são liberadas.</p>
+
+        <div class="campo">
+          <label for="nome">Seu nome</label>
+          <input id="nome" name="nome" type="text" required maxlength="60" autocomplete="name" placeholder="Nome e sobrenome">
+        </div>
+        <div class="campo">
+          <label for="warframe">Seu Warframe favorito</label>
+          <input id="warframe" name="warframe" type="text" required maxlength="40" list="listaWarframes" autocomplete="off" autocapitalize="words" placeholder="Comece a digitar…">
+          <datalist id="listaWarframes"></datalist>
+        </div>
+
+        <p id="msgLogin" class="login__msg" role="alert" aria-live="assertive"></p>
+
+        <button id="btnEntrar" class="btn btn--primario" type="submit">
+          <span class="btn__texto">Iniciar missão</span>
+          <span class="btn__barra" aria-hidden="true"></span>
+        </button>
+        <p id="tentativas" class="login__tentativas"></p>
+      </form>
+    </section>
+
+    <!-- ============ TELA 3: BRIEFING (liberado após login) ============ -->
+    <section id="telaMissao" class="tela" aria-labelledby="tituloMissao">
+      <div class="missao">
+        <div class="emblema">
+          <span class="anel anel--1"></span>
+          <span class="anel anel--2"></span>
+          <span class="anel anel--3"></span>
+          <span class="sindicato" role="img" aria-label="Emblema do sindicato"></span>
+          <p class="emblema__legenda">Sindicato da despedida</p>
+        </div>
+
+        <article class="painel briefing">
+          <div class="painel__canto painel__canto--a"></div>
+          <div class="painel__canto painel__canto--b"></div>
+
+          <p class="rotulo rotulo--ok">Acesso concedido</p>
+          <h1 id="tituloMissao" class="briefing__titulo">Bem-vindo, <span id="nomeTenno">Tenno</span></h1>
+          <p class="frame"><span class="frame__tag">Warframe</span><b id="frameTenno"></b></p>
+          <p id="fraseTenno" class="briefing__frase"></p>
+          <p class="briefing__sub">As coordenadas da despedida de solteiro do Ivan estão liberadas. Guarde segredo do resto do sistema solar.</p>
+          <p id="avisoDemo" class="briefing__demo" hidden></p>
+
+          <div class="contagem" id="contagem" aria-live="off">
+            <div><b id="cDias">00</b><span>dias</span></div>
+            <div><b id="cHoras">00</b><span>horas</span></div>
+            <div><b id="cMin">00</b><span>min</span></div>
+            <div><b id="cSeg">00</b><span>seg</span></div>
+          </div>
+          <p id="contagemFim" class="contagem-fim" hidden>A missão já começou. Corre!</p>
+          <p id="contagemDias" class="contagem-fim" hidden></p>
+
+          <dl class="dados">
+            <div><dt>Data</dt><dd id="dData"></dd></div>
+            <div><dt>Horário</dt><dd id="dHora"></dd></div>
+            <div><dt>Local</dt><dd id="dLocal"></dd></div>
+            <div class="dados__end">
+              <dt>Endereço</dt>
+              <dd><span id="dEndereco"></span>
+                <button id="btnCopiar" class="btn-mini" type="button">Copiar</button>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="acoes">
+            <a id="lnkMaps" class="btn btn--primario" target="_blank" rel="noopener">Abrir no Google Maps</a>
+            <a id="lnkWaze" class="btn btn--sec" target="_blank" rel="noopener">Abrir no Waze</a>
+            <a id="lnkAgenda" class="btn btn--sec" target="_blank" rel="noopener">Salvar na agenda</a>
+            <a id="lnkZap" class="btn btn--sec" target="_blank" rel="noopener" hidden>Confirmar presença</a>
+          </div>
+
+          <div id="blocoObs" class="obs" hidden>
+            <h2>Equipamento recomendado</h2>
+            <ul id="listaObs"></ul>
+          </div>
+
+          <button id="btnSair" class="btn btn--fantasma" type="button">Encerrar transmissão</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Flash de transição ao liberar o acesso -->
+  <div id="flash" class="flash" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="rodape">Feito por CodeDog</footer>
+
+  <!-- Ordem importa: config (dados) → cripto (cofre) → app (comportamento) -->
+  <script src="js/config.js"></script>
+  <script src="js/warframes.js"></script>
+  <script src="js/cripto.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
