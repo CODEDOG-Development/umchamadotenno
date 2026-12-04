@@ -78,64 +78,138 @@
       </form>
     </section>
 
-    <!-- ============ TELA 3: BRIEFING (liberado após login) ============ -->
-    <section id="telaMissao" class="tela" aria-labelledby="tituloMissao">
-      <div class="missao">
-        <div class="emblema">
-          <span class="anel anel--1"></span>
-          <span class="anel anel--2"></span>
-          <span class="anel anel--3"></span>
-          <span class="sindicato" role="img" aria-label="Emblema do sindicato"></span>
-          <p class="emblema__legenda">Sindicato da despedida</p>
+    <!-- ============ TELA 3: NAVEGAÇÃO (liberada após login) ============
+         Imita a tela de Navegação do Warframe: mapa com nós de missão à
+         esquerda, painel da missão à direita e a transmissão da Lotus. -->
+    <section id="telaMissao" class="tela tela--nav" aria-labelledby="tituloMissao">
+      <div class="nav">
+
+        <!-- Cabeçalho da navegação -->
+        <div class="nav__topo">
+          <div>
+            <p class="rotulo rotulo--ok">Acesso concedido</p>
+            <h1 id="tituloMissao" class="nav__titulo">Navegação</h1>
+          </div>
+          <p class="tenno">
+            <span class="frame__tag">Tenno</span>
+            <b id="nomeTenno">Tenno</b>
+            <span id="frameTenno" class="tenno__frame"></span>
+          </p>
         </div>
 
-        <article class="painel briefing">
+        <!-- Mapa estelar: planeta + rotas + nós (os nós são criados no JS) -->
+        <div class="mapa" id="mapa">
+          <div class="orbita orbita--1" aria-hidden="true"></div>
+          <div class="orbita orbita--2" aria-hidden="true"></div>
+          <div class="planeta" aria-hidden="true"><span class="planeta__terra"></span></div>
+          <svg class="mapa__rotas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline id="rotaFeita" points="" />
+            <polyline id="rotaBloq" points="" />
+          </svg>
+          <div id="nos" class="nos" role="group" aria-label="Nós de missão"></div>
+          <p class="mapa__nome">Terra</p>
+        </div>
+
+        <!-- Painel da missão (muda conforme o nó selecionado) -->
+        <aside class="painel missao" aria-live="polite">
           <div class="painel__canto painel__canto--a"></div>
           <div class="painel__canto painel__canto--b"></div>
 
-          <p class="rotulo rotulo--ok">Acesso concedido</p>
-          <h1 id="tituloMissao" class="briefing__titulo">Bem-vindo, <span id="nomeTenno">Tenno</span></h1>
-          <p class="frame"><span class="frame__tag">Warframe</span><b id="frameTenno"></b></p>
-          <p id="fraseTenno" class="briefing__frase"></p>
-          <p class="briefing__sub">As coordenadas da despedida de solteiro do Ivan estão liberadas. Guarde segredo do resto do sistema solar.</p>
-          <p id="avisoDemo" class="briefing__demo" hidden></p>
-
-          <div class="contagem" id="contagem" aria-live="off">
-            <div><b id="cDias">00</b><span>dias</span></div>
-            <div><b id="cHoras">00</b><span>horas</span></div>
-            <div><b id="cMin">00</b><span>min</span></div>
-            <div><b id="cSeg">00</b><span>seg</span></div>
-          </div>
-          <p id="contagemFim" class="contagem-fim" hidden>A missão já começou. Corre!</p>
-          <p id="contagemDias" class="contagem-fim" hidden></p>
-
-          <dl class="dados">
-            <div><dt>Data</dt><dd id="dData"></dd></div>
-            <div><dt>Horário</dt><dd id="dHora"></dd></div>
-            <div><dt>Local</dt><dd id="dLocal"></dd></div>
-            <div class="dados__end">
-              <dt>Endereço</dt>
-              <dd><span id="dEndereco"></span>
-                <button id="btnCopiar" class="btn-mini" type="button">Copiar</button>
-              </dd>
+          <div class="sind">
+            <span class="sindicato" role="img" aria-label="Emblema do sindicato"></span>
+            <div>
+              <p class="sind__nome">Sindicato da Despedida</p>
+              <p class="sind__rank">Reputação: máxima</p>
+              <div class="sind__barra"><i></i></div>
             </div>
-          </dl>
-
-          <div class="acoes">
-            <a id="lnkMaps" class="btn btn--primario" target="_blank" rel="noopener">Abrir no Google Maps</a>
-            <a id="lnkWaze" class="btn btn--sec" target="_blank" rel="noopener">Abrir no Waze</a>
-            <a id="lnkAgenda" class="btn btn--sec" target="_blank" rel="noopener">Salvar na agenda</a>
-            <a id="lnkZap" class="btn btn--sec" target="_blank" rel="noopener" hidden>Confirmar presença</a>
           </div>
 
-          <div id="blocoObs" class="obs" hidden>
-            <h2>Equipamento recomendado</h2>
-            <ul id="listaObs"></ul>
+          <!-- Nó ativo: a missão de verdade -->
+          <div id="infoAtiva" class="missao__corpo">
+            <p id="mRegiao" class="missao__regiao"></p>
+            <h2 id="mNome" class="missao__nome"></h2>
+            <p id="avisoDemo" class="briefing__demo" hidden></p>
+
+            <dl class="stats">
+              <div><dt>Tipo de missão</dt><dd>Despedida de solteiro</dd></div>
+              <div><dt>Inimigo</dt><dd>A solteirice</dd></div>
+              <div><dt>Nível</dt><dd>Noivo 30</dd></div>
+              <div><dt>Recompensa</dt><dd>Histórias para sempre</dd></div>
+            </dl>
+
+            <div class="contagem" id="contagem" aria-live="off">
+              <div><b id="cDias">00</b><span>dias</span></div>
+              <div><b id="cHoras">00</b><span>horas</span></div>
+              <div><b id="cMin">00</b><span>min</span></div>
+              <div><b id="cSeg">00</b><span>seg</span></div>
+            </div>
+            <p id="contagemFim" class="contagem-fim" hidden>A missão já começou. Corre!</p>
+            <p id="contagemDias" class="contagem-fim" hidden></p>
+
+            <dl class="dados">
+              <div><dt>Data</dt><dd id="dData"></dd></div>
+              <div><dt>Horário</dt><dd id="dHora"></dd></div>
+              <div class="dados__end">
+                <dt>Endereço · <span id="dLocal"></span></dt>
+                <dd><span id="dEndereco"></span>
+                  <button id="btnCopiar" class="btn-mini" type="button">Copiar</button>
+                </dd>
+              </div>
+            </dl>
+
+            <div class="esquadrao">
+              <p class="esquadrao__titulo">Esquadrão</p>
+              <ul id="listaEsquadrao"></ul>
+            </div>
+
+            <div class="acoes">
+              <a id="lnkMaps" class="btn btn--primario" target="_blank" rel="noopener">Iniciar missão</a>
+              <a id="lnkWaze" class="btn btn--sec" target="_blank" rel="noopener">Waze</a>
+              <a id="lnkAgenda" class="btn btn--sec" target="_blank" rel="noopener">Salvar na agenda</a>
+              <a id="lnkZap" class="btn btn--sec" target="_blank" rel="noopener" hidden>Confirmar presença</a>
+            </div>
+          </div>
+
+          <!-- Nó bloqueado: só texto e o requisito -->
+          <div id="infoBloq" class="missao__corpo" hidden>
+            <p id="bRegiao" class="missao__regiao"></p>
+            <h2 id="bNome" class="missao__nome"></h2>
+            <p class="bloq">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              <span id="bReq"></span>
+            </p>
+            <p id="bDesc" class="bloq__desc"></p>
+            <button id="btnVoltarNo" class="btn btn--sec" type="button">Voltar para a missão ativa</button>
           </div>
 
           <button id="btnSair" class="btn btn--fantasma" type="button">Encerrar transmissão</button>
-        </article>
+        </aside>
+
+        <!-- Transmissão da Lotus (texto digitado com som) -->
+        <div class="transmissao">
+          <span class="transmissao__retrato"><span class="lotus" role="img" aria-label="Lotus"></span></span>
+          <div class="transmissao__corpo">
+            <p class="transmissao__quem">Lotus <span>· transmissão</span></p>
+            <p id="transTexto" class="transmissao__texto" aria-live="polite"></p>
+          </div>
+          <button id="btnRepetir" class="btn-mini" type="button">Repetir</button>
+        </div>
       </div>
+
+      <!-- Somachord: o tocador de música do Orbiter -->
+      <div id="soma" class="soma" hidden>
+        <button id="btnMusica" class="soma__play" type="button" aria-pressed="false" aria-label="Tocar música">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 4l13 8-13 8z"/><path class="ic-pausa" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+        </button>
+        <div class="soma__info">
+          <p class="soma__nome">Somachord</p>
+          <p class="soma__faixa">The Second Dream</p>
+        </div>
+        <span class="soma__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <input id="volMusica" class="soma__vol" type="range" min="0" max="1" step="0.05" value="0.55" aria-label="Volume da música">
+      </div>
+      <!-- preload="none": a música só baixa depois do login -->
+      <audio id="musica" src="assets/the-second-dream.mp3" preload="none" loop></audio>
     </section>
   </main>
 
