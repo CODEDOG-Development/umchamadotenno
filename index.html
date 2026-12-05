@@ -102,14 +102,16 @@
         <div class="mapa" id="mapa">
           <div class="orbita orbita--1" aria-hidden="true"></div>
           <div class="orbita orbita--2" aria-hidden="true"></div>
-          <div class="planeta" aria-hidden="true"><img src="assets/terra.webp" alt="" width="324" height="324"></div>
+          <!-- A Terra é desenhada quadro a quadro num canvas (folha de 60 quadros),
+               assim o JS sabe exatamente quando o Brasil está de frente -->
+          <div class="planeta" aria-hidden="true"><canvas id="terra"></canvas></div>
           <svg class="mapa__rotas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline id="rotaFeita" points="" />
             <polyline id="rotaBloq" points="" />
           </svg>
           <div id="nos" class="nos" role="group" aria-label="Nós de missão"></div>
           <p class="mapa__nome">Terra</p>
-          <p class="mapa__credito">Animação da Terra: Mundo Educação</p>
+          <p id="mapaStatus" class="mapa__status" aria-live="polite"></p>
         </div>
 
         <!-- Painel da missão (muda conforme o nó selecionado) -->

@@ -23,7 +23,7 @@ js/cripto.js            → o "cofre": normaliza respostas, tranca e destranca
 js/warframes.js         → lista oficial de Warframes (autocompletar e corretor)
 js/app.js               → comportamento (sons, partículas, boot, login, briefing)
 ferramentas/gerador.html→ ferramenta do organizador para gerar o config.js
-assets/                 → fundo, Lotus, emblema, Terra girando (terra.webp), música
+assets/                 → fundo, Lotus, emblema, Terra (terra-quadros.webp: 60 quadros = 1 volta), música
 assets/tenno/           → retratos do esquadrão (t1 Styanax, t2 Rhino, t3 Nekros, t4 Nokko, t5 Limbo)
 ```
 
@@ -53,6 +53,6 @@ Não suba a pasta `ferramentas/` se não quiser (ela não revela nada, só tranc
 É uma barreira de verdade contra curiosos, mas as respostas são palavras simples:
 alguém muito insistente poderia testar combinações. Para uma despedida, é mais que suficiente.
 
-## Créditos
-A animação da Terra veio de um GIF do Mundo Educação (recortada em círculo); o crédito aparece no canto do mapa.
+
+## Retratos
 Os retratos dos Warframes têm nomes neutros (t1…t5) para o código não entregar as senhas.

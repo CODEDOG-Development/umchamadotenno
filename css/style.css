@@ -290,14 +290,22 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
   border-radius: 50%;
   box-shadow: 0 0 60px rgba(80,190,255,.35), 0 0 0 1px rgba(155,230,255,.25);
 }
-/* A Terra é uma animação (webp) recortada em círculo */
-.planeta img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+/* A Terra: canvas que gira e trava no Brasil */
+.planeta canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
 /* Grade de latitude por cima: cara de holograma da navegação */
 .planeta::after {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   background: repeating-linear-gradient(0deg, rgba(217,255,31,.07) 0 1px, transparent 1px 22px);
 }
-.mapa__credito { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: rgba(185,189,189,.6); }
+.mapa__status { position: absolute; left: 14px; bottom: 10px; margin: 0; font: 600 14px var(--titulo); letter-spacing: .04em; color: var(--lima); }
+/* Enquanto o planeta gira, o alvo e as rotas ficam escondidos */
+.mapa .no--ativo, .mapa__rotas { opacity: 0; transition: opacity .5s; }
+.mapa .no--ativo { transform: translate(-22px, -50%) scale(.4); transition: opacity .5s, transform .5s cubic-bezier(.3,1.6,.5,1); }
+.mapa.travado .no--ativo, .mapa.travado .mapa__rotas { opacity: 1; }
+.mapa.travado .no--ativo { transform: translate(-22px, -50%); }
+/* Mesmo efeito quando o rótulo fica à esquerda do losango */
+.mapa .no--ativo.no--esq { transform: translate(calc(-100% + 22px), -50%) scale(.4); transform-origin: right center; }
+.mapa.travado .no--ativo.no--esq { transform: translate(calc(-100% + 22px), -50%); }
 .orbita { position: absolute; left: 50%; top: 52%; border-radius: 50%; transform: translate(-50%, -50%) rotateX(68deg); pointer-events: none; }
 .orbita--1 { width: 92%; aspect-ratio: 1; border: 1px dashed rgba(185,189,189,.25); animation: girarOrb 70s linear infinite; }
 .orbita--2 { width: 76%; aspect-ratio: 1; border: 1px solid rgba(179,92,255,.3); }

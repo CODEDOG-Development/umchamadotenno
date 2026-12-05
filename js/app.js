@@ -407,15 +407,61 @@
   let nosAtuais = [];
   let textoLotus = '';
 
-  // Monta os nós do mapa. Posições em % do mapa (x, y).
+  /* ---- A Terra: gira, desacelera e trava no Brasil ----
+     A folha terra-quadros.webp tem 60 quadros (1 volta) de 300px em 10 colunas.
+     No quadro 10 o Brasil está de frente; é nele que o planeta para. */
+  const terra = (() => {
+    const QUADROS = 60, COLUNAS = 10, LADO = 300, ALVO = 10;
+    const canvas = $('terra');
+    const ctx = canvas.getContext('2d');
+    const folha = new Image();
+    let pronta = false;
+    let quadro = 0;
+    let animacao = null;
+    folha.onload = () => { pronta = true; desenhar(quadro); };
+    folha.src = 'assets/terra-quadros.webp';
+
+    function desenhar(q) {
+      quadro = ((Math.round(q) % QUADROS) + QUADROS) % QUADROS;
+      const lado = canvas.clientWidth * devicePixelRatio;
+      if (!lado) return;
+      if (canvas.width !== lado) { canvas.width = lado; canvas.height = lado; }
+      ctx.clearRect(0, 0, lado, lado);
+      if (!pronta) return;
+      const sx = (quadro % COLUNAS) * LADO;
+      const sy = Math.floor(quadro / COLUNAS) * LADO;
+      ctx.drawImage(folha, sx, sy, LADO, LADO, 0, 0, lado, lado);
+    }
+
+    // Gira ~1,5 volta freando (easeOutCubic) e termina exatamente no ALVO
+    function travar(aoTravar) {
+      cancelAnimationFrame(animacao);
+      const inicio = performance.now();
+      const duracao = reduzMovimento ? 0 : 3200;
+      const de = ALVO - QUADROS * 1.5;             // começa uma volta e meia "antes"
+      const passo = (agora) => {
+        const t = duracao ? Math.min(1, (agora - inicio) / duracao) : 1;
+        const suave = 1 - Math.pow(1 - t, 3);
+        desenhar(de + (ALVO - de) * suave);
+        if (t < 1) animacao = requestAnimationFrame(passo);
+        else aoTravar();
+      };
+      animacao = requestAnimationFrame(passo);
+    }
+    return { desenhar: () => desenhar(quadro), travar };
+  })();
+
+  // Monta os nós do mapa. Posições (u, v) RELATIVAS AO PLANETA:
+  // 0,0 = canto superior esquerdo do planeta; 1,1 = canto inferior direito.
+  // Belo Horizonte fica em u 0,517 / v 0,872 no quadro em que o planeta trava.
   function montarNos(b) {
     return [
-      { id: 'orbiter', estado: 'feito', x: 16, y: 74, nome: 'Seu Orbiter', sub: 'Ponto de partida' },
-      { id: 'missao', estado: 'ativo', x: 58, y: 24, nome: b.local || 'Missão', sub: b.regiao || '' },
-      { id: 'ressaca', estado: 'bloq', x: 84, y: 60, nome: 'Recuperação', sub: '13/12 · Sobrevivência',
+      { id: 'orbiter', estado: 'feito', u: -0.1, v: 0.1, um: -0.12, vm: 0.6, nome: 'Seu Orbiter', sub: 'Ponto de partida' },
+      { id: 'missao', estado: 'ativo', u: 0.517, v: 0.872, nome: b.local || 'Missão', sub: b.regiao || '' },
+      { id: 'ressaca', estado: 'bloq', u: 1.08, v: 0.62, um: 1.05, vm: 0.36, nome: 'Recuperação', sub: '13/12 · Sobrevivência',
         req: `Requer: concluir ${b.local || 'a despedida'}`,
         desc: 'Missão de sobrevivência no domingo seguinte. Água, Advil e silêncio absoluto. Liberada só depois da extração.' },
-      { id: 'juncao', estado: 'bloq', x: 56, y: 88, nome: 'Junção: Altar', sub: '15/07/2027 · Casamento',
+      { id: 'juncao', estado: 'bloq', u: 1.0, v: 0.12, um: 0.95, vm: 0.0, nome: 'Junção: Altar', sub: '15/07/2027',
         req: 'Requer: concluir a Recuperação',
         desc: 'A junção final do noivo. Nesta, o Ivan entra sozinho e sai com esquadrão para a vida toda.' }
     ];
@@ -427,9 +473,7 @@
     nosAtuais.forEach((n) => {
       const bt = document.createElement('button');
       bt.type = 'button';
-      bt.className = `no no--${n.estado}` + (n.x > 55 ? ' no--esq' : '');
-      bt.style.left = n.x + '%';
-      bt.style.top = n.y + '%';
+      bt.className = `no no--${n.estado}`;
       bt.dataset.id = n.id;
       bt.setAttribute('aria-pressed', 'false');
       const icone = document.createElement('span');
@@ -445,10 +489,43 @@
       bt.addEventListener('click', () => { sons.tecla(); selecionarNo(n.id); });
       caixa.appendChild(bt);
     });
+    posicionarNos();
+  }
+
+  // Converte (u, v) do planeta em % do mapa. Roda de novo a cada redimensionamento.
+  function posicionarNos() {
+    const mapa = $('mapa').getBoundingClientRect();
+    const pl = document.querySelector('.planeta').getBoundingClientRect();
+    if (!mapa.width) return;
+    const celular = innerWidth <= 600;      // no celular alguns nós mudam de lugar (um, vm)
+    nosAtuais.forEach((n) => {
+      const u = celular && n.um != null ? n.um : n.u;
+      const v = celular && n.vm != null ? n.vm : n.v;
+      n.x = ((pl.left - mapa.left) + u * pl.width) / mapa.width * 100;
+      n.y = ((pl.top - mapa.top) + v * pl.height) / mapa.height * 100;
+      const bt = document.querySelector(`.no[data-id="${n.id}"]`);
+      bt.style.left = n.x + '%';
+      bt.style.top = n.y + '%';
+      bt.classList.toggle('no--esq', n.x > (celular ? 45 : 58));   // perto da borda direita: rótulo à esquerda
+    });
     // Rotas: Orbiter -> missão (feita, verde) e missão -> próximos (tracejada)
-    const pt = (id) => { const n = nosAtuais.find((x) => x.id === id); return `${n.x},${n.y}`; };
+    const pt = (id) => { const n = nosAtuais.find((x) => x.id === id); return `${n.x.toFixed(2)},${n.y.toFixed(2)}`; };
     $('rotaFeita').setAttribute('points', [pt('orbiter'), pt('missao')].join(' '));
     $('rotaBloq').setAttribute('points', [pt('missao'), pt('ressaca'), pt('juncao')].join(' '));
+  }
+  const obsMapa = new ResizeObserver(() => { if (nosAtuais.length) posicionarNos(); terra.desenhar(); });
+  obsMapa.observe($('mapa'));
+
+  // Sequência de chegada: planeta gira, trava no Brasil e o alvo aparece
+  function travarAlvo(regiao) {
+    const mapa = $('mapa');
+    mapa.classList.remove('travado');
+    $('mapaStatus').textContent = 'Localizando alvo…';
+    terra.travar(() => {
+      mapa.classList.add('travado');
+      $('mapaStatus').textContent = 'Alvo travado · ' + (regiao || 'Terra');
+      [880, 1175].forEach((f, i) => bip(f, 0.12, 'triangle', 0.04, i * 0.1));
+    });
   }
 
   function selecionarNo(id) {
@@ -566,10 +643,10 @@
 
     // Mapa
     nosAtuais = montarNos(b);
+    mostrarTela('telaMissao');        // primeiro mostra (o mapa precisa ter tamanho)
     desenharMapa();
     selecionarNo('missao');
-
-    mostrarTela('telaMissao');
+    travarAlvo(b.regiao ? b.regiao.split('·').pop().trim() : '');
 
     // Transmissão da Lotus, digitada com som
     const dia = valido ? inicio.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
