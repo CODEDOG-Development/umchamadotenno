@@ -479,6 +479,93 @@ body.em-nav .rodape { display: none; }   /* o Somachord ocupa o rodapé */
 }
 
 /* Acessibilidade: quem prefere menos movimento não vê animações */
+/* ---------- 13. PC (telas largas) ----------
+   A partir de 1200px de largura o layout usa a tela toda:
+   - o Somachord sobe para a barra do topo (libera o rodapé)
+   - a Navegação ocupa exatamente a altura da janela (sem rolar), se ela tiver 820px ou mais
+   - fontes e espaços crescem um pouco em monitores grandes */
+@media (min-width: 1200px) {
+  .soma { top: 10px; bottom: auto; left: auto; right: calc(max(4vw, 16px) + 58px); padding: 4px 12px 4px 4px; }
+  .soma__play { width: 38px; height: 38px; }
+  .tela--nav { padding: 76px max(3vw, 24px) 24px; place-items: stretch; }
+
+  .nav {
+    width: min(1760px, 100%); justify-self: center;
+    grid-template-columns: minmax(0, 1.55fr) minmax(460px, 1fr);
+    gap: 16px 28px;
+  }
+  .nav__topo { padding-bottom: 8px; }
+
+  /* Mapa: largura da coluna, altura própria (não mais 4:3) */
+  .mapa { aspect-ratio: auto; max-height: none; height: clamp(460px, calc(100vh - 330px), 760px); }
+  .planeta { width: auto; height: 80%; top: 50%; }
+  .orbita { top: 50%; }
+  .orbita--1 { width: 78%; }
+  .orbita--2 { width: 64%; }
+
+  /* Painel mais compacto: estatísticas em 1 linha, botões lado a lado */
+  .missao { padding: 26px 30px; gap: 14px; align-content: start; }
+  .missao__corpo { gap: 14px; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dados { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px 20px; }
+  .squad img { aspect-ratio: auto; height: 84px; object-fit: contain; object-position: center bottom; }
+  .acoes .btn { flex: 1 1 auto; white-space: nowrap; padding-inline: 18px; }
+  .acoes .btn--primario { flex: 2 1 200px; }
+
+  .transmissao { padding: 12px 16px; }
+  .transmissao__texto { min-height: 2.9em; }
+
+  /* Login maior */
+  .login { width: 520px; gap: 20px; }
+  .lotus--m { width: 110px; }
+}
+
+/* Janela alta o bastante: a Navegação cabe inteira na tela */
+@media (min-width: 1200px) and (min-height: 820px) {
+  .nav {
+    height: calc(100dvh - 100px);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .mapa { height: auto; min-height: 0; align-self: stretch; }
+  .missao { min-height: 0; align-self: stretch; overflow-y: auto; scrollbar-width: thin; gap: 10px; }
+  .missao__corpo { gap: 10px; }
+  /* Painel enxuto para caber sem rolar */
+  .sind { padding-bottom: 10px; gap: 12px; }
+  .sind .sindicato { width: 42px; }
+  .stats div { padding: 6px 10px; }
+  .contagem div { padding: 6px 4px; }
+  .squad img { height: clamp(72px, calc(11vh - 30px), 150px); }   /* cresce em telas altas */
+  /* "Encerrar transmissão" vai para o canto do painel */
+  .missao #btnSair { position: absolute; top: 20px; right: 24px; min-height: 0; padding: 4px 0; font-size: 14px; }
+}
+
+/* Monitores grandes e altos: tudo um pouco maior */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  body { font-size: 17px; }
+  .nav { gap: 18px 36px; }
+  .nav__titulo { font-size: 52px; }
+  .tenno b { font-size: 26px; }
+  .tenno__frame { font-size: 21px; }
+  .tenno__retrato { width: 60px; height: 60px; }
+  .missao { padding: 30px 36px; }
+  .sind .sindicato { width: 66px; }
+  .sind__nome { font-size: 23px; }
+  .missao__nome { font-size: 46px; }
+  .stats dd { font-size: 17px; }
+  .dados dd { font-size: 18px; }
+  .no__rotulo b { font-size: 18px; }
+  .no__rotulo small { font-size: 14px; }
+  .no__icone { width: 26px; height: 26px; }
+  .transmissao__texto { font-size: 19px; }
+  .transmissao__retrato { width: 64px; height: 64px; }
+  .squad b { font-size: 16px; }
+  .squad small { font-size: 13px; }
+  .login { width: 560px; }
+  .login__titulo { font-size: 54px; }
+  .login__sub { font-size: 17px; }
+  .campo input { min-height: 54px; font-size: 18px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
